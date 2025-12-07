@@ -1,0 +1,63 @@
+MSEridge <- function(X,sigma2,beta,k) # function to calculate MSE in ridge regression 
+{
+  # in X there is intercept
+	  XX = crossprod(X)
+	  dimensiones = dim(XX)
+	  p = dimensiones[[1]]
+	  descomposicion=eigen(XX)
+	  landas=descomposicion[[1]]
+  #
+  suma = 0
+  for (i in 1:p) {
+    suma = suma + (landas[i]/(landas[i]+k)^2)
+  }
+  suma = sigma2*suma
+  #
+  Zk = solve(XX+k*diag(p))%*%XX
+  sesgo = t(beta)%*%t(Zk-diag(p))%*%(Zk-diag(p))%*%beta
+  #
+  mse = suma + sesgo
+  return(mse)
+}
+
+###
+
+AlzadoCN <- function(X, var_alzada, inicio, salto, tope) # function to calculate the CN in raise regression
+{
+  # in X there is intercept
+	  obs = nrow(X)
+	  cte = rep(1, obs)
+	  discretizacion = seq(inicio,tope,salto)
+  
+  # CN calculation
+	  j = 0
+	  cn = matrix(0, length(discretizacion), 2)
+	  for (landa in discretizacion) {
+	    j = j + 1
+	    Xraised = X_raised(X, var_alzada, landa) 
+	    cn[j,1] = landa
+	    cn[j,2] = CN(Xraised) # CN multiColl's function 
+	  }
+  
+  # output
+  	filas = c()
+	  for(k in discretizacion)
+	  {
+	    filas = c("",filas)
+	  }
+	  rownames(cn) = filas
+	columnas = c("landa", "Número de Condición")
+	  colnames(cn) = columnas
+	return(cn)
+}
+
+###
+
+X_raised <- function(X, var_alzada, landa){
+  # in X there is intercept
+  reg_aux = lm(X[,var_alzada]~X[,-var_alzada]+0)
+  e_aux = reg_aux$residuals
+  x_alzada <- X[,var_alzada] + landa*e_aux
+  X[,var_alzada] = x_alzada
+  return(X)
+}

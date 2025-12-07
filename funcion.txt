@@ -1,0 +1,24 @@
+
+guardar_word <- function(tabla, decimales = 3, leyenda, size_doc = 9, size_head = 11, nombre){
+  doc <- read_docx() # Crear un documento de Word
+    doc <- body_add_par(doc, "", style = "Normal") 		# Agregar párrafo en blanco para espacio entre título y tabla
+    if (!is.data.frame(data)) tabla = as.data.frame(tabla)
+    ft = flextable(tabla)
+    ft <- colformat_num(
+      ft,
+      big.mark = ".",      # separador de miles
+      decimal.mark = "'",  # separador decimal
+      digits = decimales   # número de decimales
+    )
+    ft <- set_caption(
+      ft,
+      caption = leyenda,
+      style = "Table Caption"
+    )
+    ft <- autofit(ft)  						# ancho de cada columna ajustado automáticamente al contenido
+    # ft <- align(ft, align = "center", part = "all") 		# alineación de las casillas
+    ft <- fontsize(ft, size = size_doc, part = "all")  		# tamaño en letra todo el documento
+    ft <- fontsize(ft, size = size_head, part = "header") 	# cambiar solo tamaño encabezado
+    doc <- body_add_flextable(doc, ft) 				# Agregar la tabla
+  print(doc, target = nombre) 		# Guardar el archivo
+}
